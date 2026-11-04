@@ -45,6 +45,11 @@ public class WorldEditLogger extends Queue {
         return (WorldEditPlugin) plugin;
     }
 
+    protected static Material getType(com.sk89q.worldedit.world.block.BlockState block) {
+        Material type = BukkitAdapter.adapt(block.getBlockType());
+        return type != null ? type : BukkitAdapter.adapt(block).getMaterial();
+    }
+
     protected static BaseBlock getBaseBlock(Extent extent, BlockVector3 position, Location location, Material oldType, com.sk89q.worldedit.world.block.BlockState oldBlock) {
         if (oldType == Material.SPAWNER || (Config.getConfig(location.getWorld()).SIGN_TEXT && net.coreprotect.bukkit.BukkitAdapter.ADAPTER.isSign(oldType))) {
             return extent.getFullBlock(position);

@@ -49,7 +49,7 @@ public class CoreProtectLogger extends AbstractDelegateExtent {
         }
 
         BlockState oldBlock = eventExtent.getBlock(position);
-        Material oldType = BukkitAdapter.adapt(oldBlock.getBlockType());
+        Material oldType = WorldEditLogger.getType(oldBlock);
         Location location = new Location(world, position.getBlockX(), position.getBlockY(), position.getBlockZ());
         BaseBlock baseBlock = WorldEditLogger.getBaseBlock(eventExtent, position, location, oldType, oldBlock);
 
@@ -117,7 +117,7 @@ public class CoreProtectLogger extends AbstractDelegateExtent {
     private void processPatternToBlocks(org.bukkit.World world, Set<BlockVector3> vset, Pattern pattern) {
         for (BlockVector3 position : vset) {
             BlockState oldBlock = eventExtent.getBlock(position);
-            Material oldType = BukkitAdapter.adapt(oldBlock.getBlockType());
+            Material oldType = WorldEditLogger.getType(oldBlock);
             Location location = new Location(world, position.getBlockX(), position.getBlockY(), position.getBlockZ());
             BaseBlock baseBlock = WorldEditLogger.getBaseBlock(eventExtent, position, location, oldType, oldBlock);
 
@@ -132,7 +132,7 @@ public class CoreProtectLogger extends AbstractDelegateExtent {
     private void processPatternToBlocks(org.bukkit.World world, Region region, Pattern pattern) {
         for (BlockVector3 position : region.clone()) {
             BlockState oldBlock = eventExtent.getBlock(position);
-            Material oldType = BukkitAdapter.adapt(oldBlock.getBlockType());
+            Material oldType = WorldEditLogger.getType(oldBlock);
             Location location = new Location(world, position.getBlockX(), position.getBlockY(), position.getBlockZ());
             BaseBlock baseBlock = WorldEditLogger.getBaseBlock(eventExtent, position, location, oldType, oldBlock);
 

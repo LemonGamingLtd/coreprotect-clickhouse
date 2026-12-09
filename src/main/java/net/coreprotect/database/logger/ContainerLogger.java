@@ -27,6 +27,7 @@ import net.coreprotect.event.CoreProtectPreLogEvent;
 import net.coreprotect.model.item.ItemTransactionActions;
 import net.coreprotect.thread.CacheHandler;
 import net.coreprotect.utility.BlockUtils;
+import net.coreprotect.utility.HopperStateMerger;
 import net.coreprotect.utility.ItemUtils;
 import net.coreprotect.utility.MaterialUtils;
 import net.coreprotect.utility.WorldUtils;
@@ -140,40 +141,7 @@ public class ContainerLogger extends Queue {
                 if (ConfigHandler.transactingChest.get(transactingChestId) != null) {
                     List<Object> list = Collections.synchronizedList(new ArrayList<>(ConfigHandler.transactingChest.get(transactingChestId)));
                     if (list.size() > 0) {
-                        ItemStack[] newMerge = new ItemStack[newInventory.length + list.size()];
-                        int count = 0;
-                        for (int i = 0; i < newInventory.length; i++) {
-                            newMerge[i] = newInventory[i];
-                            count++;
-                        }
-                        for (Object item : list) {
-                            ItemStack addItem = null;
-                            ItemStack removeItem = null;
-                            if (item instanceof ItemStack) {
-                                addItem = (ItemStack) item;
-                            }
-                            else if (item != null) {
-                                addItem = ((ItemStack[]) item)[0];
-                                removeItem = ((ItemStack[]) item)[1];
-                            }
-
-                            // item was removed by hopper, add back to state
-                            if (addItem != null) {
-                                newMerge[count] = addItem;
-                                count++;
-                            }
-
-                            // item was added by hopper, remove from state
-                            if (removeItem != null) {
-                                for (ItemStack check : newMerge) {
-                                    if (check != null && check.isSimilar(removeItem)) {
-                                        check.setAmount(check.getAmount() - 1);
-                                        break;
-                                    }
-                                }
-                            }
-                        }
-                        newInventory = newMerge;
+                        newInventory = HopperStateMerger.merge(newInventory, list);
                     }
                 }
             }

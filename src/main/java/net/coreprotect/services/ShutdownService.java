@@ -28,6 +28,7 @@ public class ShutdownService {
     private static final long ALERT_INTERVAL_MS = 30 * 1000; // 30 seconds
     private static final long MAX_CONVERSION_SHUTDOWN_WAIT_MS = 15 * 60 * 1000; // 15 minutes
     private static final long DB_UNREACHABLE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutes
+    private static final long ABORT_GRACE_MS = 5 * 1000; // how long the consumer gets to stop once abandoning is requested
 
     private ShutdownService() {
         throw new IllegalStateException("Utility class");
@@ -92,6 +93,7 @@ public class ShutdownService {
         int lastConsumerSize = -1;
         int stuckDetectionCount = 0;
         boolean abortRequested = false;
+        long abortTime = 0;
 
         if (Consumer.isConsumerThread()) {
             Chat.console("Shutdown requested from the consumer thread, skipping wait for pending data.");
@@ -132,6 +134,13 @@ public class ShutdownService {
                 Chat.console("Shutdown flush timed out after " + Config.getGlobal().SHUTDOWN_TIMEOUT_SECONDS + " seconds; abandoning " + String.format("%,d", consumerCount) + " queued logging actions. The batch already in progress will be committed.");
                 Consumer.requestShutdownAbort();
                 abortRequested = true;
+                abortTime = currentTime;
+            }
+            else if (abortRequested && (currentTime - abortTime) >= ABORT_GRACE_MS) {
+                // The consumer only checks the abort request between queued actions, so one slow
+                // action would otherwise hold the shutdown until the stuck detection gives up.
+                Chat.console("The consumer did not stop within " + (ABORT_GRACE_MS / 1000) + " seconds of the shutdown timeout, continuing shutdown without it.");
+                break;
             }
             else if ((currentTime - shutdownTime) >= MAX_CONVERSION_SHUTDOWN_WAIT_MS) {
                 Chat.console(Phrase.build(Phrase.LOGGING_TIME_LIMIT));

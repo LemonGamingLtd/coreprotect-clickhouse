@@ -1,7 +1,7 @@
 [versions]
-minecraft = "26.3"
-paper = "26.3"
-paper-dev-bundle = "26.3.build.+"
+minecraft = "26.4"
+paper = "26.4"
+paper-dev-bundle = "26.4.build.+"
 hikaricp = "7.0.2"
 
 [libraries]

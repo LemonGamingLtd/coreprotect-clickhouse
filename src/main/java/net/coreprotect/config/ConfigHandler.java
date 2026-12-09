@@ -46,10 +46,8 @@ import net.coreprotect.paper.PaperAdapter;
 import net.coreprotect.patch.Patch;
 import net.coreprotect.utility.Chat;
 import net.coreprotect.utility.Color;
-import net.coreprotect.utility.SystemUtils;
 import net.coreprotect.utility.VersionUtils;
 import net.coreprotect.utility.ErrorReporter;
-import oshi.hardware.CentralProcessor;
 
 public class ConfigHandler extends Queue {
 
@@ -63,9 +61,9 @@ public class ConfigHandler extends Queue {
     public static final String EDITION_NAME = VersionUtils.getPluginName();
     public static final String COMMUNITY_EDITION = "ClickHouse Edition";
     public static final String JAVA_VERSION = "11.0";
-    public static final String MINECRAFT_VERSION = "26.3";
+    public static final String MINECRAFT_VERSION = "26.4";
     public static final String PATCH_VERSION = "24.0";
-    public static final String LATEST_VERSION = "26.3";
+    public static final String LATEST_VERSION = "26.4";
     public static String path = "plugins/CoreProtect/";
     public static String sqlite = "database.db";
     public static String host = "127.0.0.1";
@@ -83,7 +81,6 @@ public class ConfigHandler extends Queue {
     public static final String BLACKLIST_FILENAME = "blacklist.txt";
 
     public static HikariDataSource hikariDataSource = null;
-    public static final CentralProcessor processorInfo = SystemUtils.getProcessorInfo();
     public static final boolean isSpigot = true;
     public static final boolean isPaper = true;
     public static final boolean isFolia = VersionUtils.isFolia();

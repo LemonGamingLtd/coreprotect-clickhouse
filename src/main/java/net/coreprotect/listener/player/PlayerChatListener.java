@@ -17,7 +17,9 @@ public final class PlayerChatListener extends Queue implements Listener {
     public void onPlayerChat(AsyncChatEvent event) {
         Player player = event.getPlayer();
 
-        String message = PlainTextComponentSerializer.plainText().serialize(event.message());
+        // Log what the player typed. event.message() is what other plugins left of it by MONITOR, and the
+        // chat filter has already replaced blocked words with *** there, so staff lookups lost the real words.
+        String message = PlainTextComponentSerializer.plainText().serialize(event.originalMessage());
 
         final PreLogChatEvent preEvent = new PreLogChatEvent(event, message);
 

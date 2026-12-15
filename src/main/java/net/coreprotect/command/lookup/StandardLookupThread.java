@@ -25,6 +25,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 
 import com.google.common.base.Strings;
 
@@ -42,6 +43,7 @@ import net.coreprotect.model.action.LookupActions;
 import net.coreprotect.model.action.SessionActions;
 import net.coreprotect.model.item.ItemTransactionActions;
 import net.coreprotect.utility.BlockUtils;
+import net.coreprotect.utility.CensoredChat;
 import net.coreprotect.utility.Chat;
 import net.coreprotect.utility.ChatUtils;
 import net.coreprotect.utility.Color;
@@ -244,9 +246,9 @@ public class StandardLookupThread implements Runnable {
                             String timeAgo = ChatUtils.getTimeSince(data.time(), currentUnixSeconds, true, timezone);
                             final String dash = data.cancelled() ? Color.RED + "<hover:show_text:'This message was cancelled and was not sent'>-</hover>" : Color.WHITE + "-";
 
-                            Chat.sendComponent(player, timeAgo + " " + dash + " " + Color.DARK_AQUA + data.playerName() + ": " + Color.WHITE + ChatUtils.formatHoverCoordinates(command.getName(), data.worldId(), data.x(), data.y(), data.z()), data.message());
+                            Chat.sendComponent(player, timeAgo + " " + dash + " " + Color.DARK_AQUA + data.playerName() + ": " + Color.WHITE + ChatUtils.formatHoverCoordinates(command.getName(), data.worldId(), data.x(), data.y(), data.z()), CensoredChat.render(data.message(), player instanceof Player));
                             if (PluginChannelHandshakeListener.getInstance().isPluginChannelPlayer(player)) {
-                                PluginChannelListener.getInstance().sendMessageData(player, data.time(), data.playerName(), data.message(), false, data.x(), data.y(), data.z(), data.worldId());
+                                PluginChannelListener.getInstance().sendMessageData(player, data.time(), data.playerName(), CensoredChat.strip(data.message()), false, data.x(), data.y(), data.z(), data.worldId());
                             }
                         }
                     }

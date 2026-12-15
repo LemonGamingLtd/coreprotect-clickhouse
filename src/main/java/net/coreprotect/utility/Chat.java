@@ -18,11 +18,15 @@ public final class Chat {
     }
 
     public static void sendComponent(CommandSender sender, String string, String bypass) {
+        sendComponent(sender, string, bypass != null ? Component.text(bypass) : null);
+    }
+
+    public static void sendComponent(CommandSender sender, String string, Component bypass) {
         string = LegacyColor.translateLegacyCharacters(string);
 
         final Component message;
         if (bypass != null) {
-            message = MiniMessage.miniMessage().deserialize(string + (!string.contains("<extra>") ? "<extra>" : ""), Placeholder.unparsed("extra", bypass));
+            message = MiniMessage.miniMessage().deserialize(string + (!string.contains("<extra>") ? "<extra>" : ""), Placeholder.component("extra", bypass));
         } else {
             message = MiniMessage.miniMessage().deserialize(string);
         }
@@ -31,7 +35,7 @@ public final class Chat {
     }
 
     public static void sendComponent(CommandSender sender, String string) {
-        sendComponent(sender, string, null);
+        sendComponent(sender, string, (Component) null);
     }
 
     public static void sendMessage(CommandSender sender, String message) {

@@ -10,6 +10,7 @@ import org.bukkit.event.Listener;
 
 import net.coreprotect.config.Config;
 import net.coreprotect.consumer.Queue;
+import net.coreprotect.utility.CensoredChat;
 
 public final class PlayerChatListener extends Queue implements Listener {
 
@@ -17,9 +18,8 @@ public final class PlayerChatListener extends Queue implements Listener {
     public void onPlayerChat(AsyncChatEvent event) {
         Player player = event.getPlayer();
 
-        // Log what the player typed. event.message() is what other plugins left of it by MONITOR, and the
-        // chat filter has already replaced blocked words with *** there, so staff lookups lost the real words.
-        String message = PlainTextComponentSerializer.plainText().serialize(event.originalMessage());
+        // Log what the player typed. By MONITOR the chat filter has replaced blocked words with *** in event.message().
+        final String message = CensoredChat.strip(PlainTextComponentSerializer.plainText().serialize(event.originalMessage()));
 
         final PreLogChatEvent preEvent = new PreLogChatEvent(event, message);
 
@@ -32,6 +32,11 @@ public final class PlayerChatListener extends Queue implements Listener {
         }
 
         long timestamp = System.currentTimeMillis() / 1000L;
-        Queue.queuePlayerChat(player, preEvent.getMessageToLog(), timestamp, preEvent.isChatCancelled());
+        String messageToLog = preEvent.getMessageToLog();
+        if (messageToLog.equals(message)) {
+            // Remember which words were filtered, so lookups can show them as *** with the typed word on hover.
+            messageToLog = CensoredChat.mark(message, PlainTextComponentSerializer.plainText().serialize(event.message()));
+        }
+        Queue.queuePlayerChat(player, messageToLog, timestamp, preEvent.isChatCancelled());
     }
 }

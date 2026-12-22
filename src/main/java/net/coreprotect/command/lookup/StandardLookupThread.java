@@ -29,7 +29,6 @@ import org.bukkit.entity.Player;
 
 import com.google.common.base.Strings;
 
-import net.coreprotect.api.BlockDataProviderRegistry;
 import net.coreprotect.config.ConfigHandler;
 import net.coreprotect.database.Database;
 import net.coreprotect.database.Lookup;
@@ -42,7 +41,6 @@ import net.coreprotect.listener.channel.PluginChannelListener;
 import net.coreprotect.model.action.LookupActions;
 import net.coreprotect.model.action.SessionActions;
 import net.coreprotect.model.item.ItemTransactionActions;
-import net.coreprotect.utility.BlockUtils;
 import net.coreprotect.utility.CensoredChat;
 import net.coreprotect.utility.Chat;
 import net.coreprotect.utility.ChatUtils;
@@ -443,10 +441,7 @@ public class StandardLookupThread implements Runnable {
                                         tag = (daction != LookupActions.BLOCK_BREAK ? Color.GREEN + "+" : Color.RED + "-");
                                     }
 
-                                    String blockTooltip = getProviderTooltip(data.metadata());
-                                    String targetDisplay = blockTooltip.isEmpty()
-                                            ? Color.DARK_AQUA + rollbackDecoration + dname + Color.WHITE
-                                            : ChatUtils.createTooltip(Color.DARK_AQUA + rollbackDecoration + dname, blockTooltip) + Color.WHITE;
+                                    String targetDisplay = ChatUtils.createBlockTarget(dname, rollbackDecoration, data.metadata());
 
                                     Chat.sendComponent(player, timeago + " " + tag + " " + Phrase.build(phrase, Color.DARK_AQUA + rollbackDecoration + dplayer + Color.WHITE + rollbackDecoration, targetDisplay, selector));
                                     PluginChannelListener.getInstance().sendData(player, data.time(), phrase, selector, dplayer, dname, (tag.contains("+") ? 1 : -1), dataX, dataY, dataZ, worldId, rollbackDecoration, false, tag.contains("+"));
@@ -473,20 +468,6 @@ public class StandardLookupThread implements Runnable {
             ErrorReporter.report(e);
         } finally {
             ConfigHandler.lookupThrottle.put(player.getName(), new Object[] { false, System.currentTimeMillis() });
-        }
-    }
-
-    private static String getProviderTooltip(String metaJson) {
-        if (metaJson == null || metaJson.isEmpty()) {
-            return "";
-        }
-
-        try {
-            byte[] providerData = BlockUtils.deserializeMeta(metaJson).providerData();
-            return BlockDataProviderRegistry.getTooltip(providerData);
-        }
-        catch (Exception ignored) {
-            return "";
         }
     }
 }

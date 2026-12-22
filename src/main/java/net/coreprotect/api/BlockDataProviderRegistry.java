@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BiFunction;
 
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -171,11 +172,27 @@ public final class BlockDataProviderRegistry {
     }
 
     public static String getTooltip(byte[] customData) {
+        return String.join("\n", collectText(customData, BlockDataProvider::getTooltip));
+    }
+
+    /**
+     * Gets the name to show in place of the block's own name.
+     *
+     * @param customData
+     *            The custom data that was previously serialized
+     * @return The first name a provider gives for this data, or an empty string if none does
+     */
+    public static String getDisplayName(byte[] customData) {
+        List<String> names = collectText(customData, BlockDataProvider::getDisplayName);
+        return names.isEmpty() ? "" : names.get(0);
+    }
+
+    private static List<String> collectText(byte[] customData, BiFunction<BlockDataProvider, byte[], String> reader) {
+        List<String> texts = new ArrayList<>();
         if (customData == null || customData.length == 0) {
-            return "";
+            return texts;
         }
 
-        StringBuilder tooltip = new StringBuilder();
         try (ByteArrayInputStream input = new ByteArrayInputStream(customData);
             DataInputStream dataInput = new DataInputStream(input)) {
             int providerCount = dataInput.readInt();
@@ -189,12 +206,9 @@ public final class BlockDataProviderRegistry {
                 BlockDataProvider provider = providers.get(providerId.toLowerCase(Locale.ROOT));
                 if (provider != null) {
                     try {
-                        String providerTooltip = provider.getTooltip(data);
-                        if (providerTooltip != null && !providerTooltip.isEmpty()) {
-                            if (!tooltip.isEmpty()) {
-                                tooltip.append("\n");
-                            }
-                            tooltip.append(providerTooltip);
+                        String text = reader.apply(provider, data);
+                        if (text != null && !text.isEmpty()) {
+                            texts.add(text);
                         }
                     }
                     catch (Exception ignored) {
@@ -205,7 +219,7 @@ public final class BlockDataProviderRegistry {
         catch (IOException ignored) {
         }
 
-        return tooltip.toString();
+        return texts;
     }
 
     public static void clear() {

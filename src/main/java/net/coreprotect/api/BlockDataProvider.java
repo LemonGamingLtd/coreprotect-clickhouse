@@ -55,4 +55,16 @@ public interface BlockDataProvider {
     default String getTooltip(byte[] customData) {
         return null;
     }
+
+    /**
+     * Gets the name lookup results show in place of the block's own name, for blocks a plugin turns into something
+     * else. The block's own name moves into the tooltip.
+     *
+     * @param customData
+     *            The custom data that was previously serialized
+     * @return Plain text name to display, or null/empty to keep the block's own name
+     */
+    default String getDisplayName(byte[] customData) {
+        return null;
+    }
 }

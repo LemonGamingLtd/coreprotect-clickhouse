@@ -1,7 +1,9 @@
 package net.coreprotect.utility;
 
+import net.coreprotect.api.BlockDataProviderRegistry;
 import net.coreprotect.language.Phrase;
 import net.coreprotect.language.Selector;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -52,7 +54,43 @@ public class ChatUtils {
             return text;
         }
 
-        return "<hover:show_text:'" + tooltip.replace("'", "\\'") + "'>" + text + "</hover>";
+        // Lookup results are split into messages at every line break, so breaks inside a tooltip have to be tags.
+        return "<hover:show_text:'" + tooltip.replace("'", "\\'").replace("\n", "<newline>") + "'>" + text + "</hover>";
+    }
+
+    /**
+     * Formats the block in a lookup result, using what BlockDataProviders saved about it: their name for the block
+     * replaces its own, and their tooltip goes on hover.
+     *
+     * @param blockName
+     *            The block's own name
+     * @param decoration
+     *            Formatting for rolled back results, or an empty string
+     * @param metaJson
+     *            The metadata logged for the block
+     * @return The formatted block
+     */
+    public static String createBlockTarget(String blockName, String decoration, String metaJson) {
+        String name = blockName;
+        String tooltip = "";
+
+        if (metaJson != null && !metaJson.isEmpty()) {
+            try {
+                byte[] providerData = BlockUtils.deserializeMeta(metaJson).providerData();
+                String displayName = BlockDataProviderRegistry.getDisplayName(providerData);
+                tooltip = BlockDataProviderRegistry.getTooltip(providerData);
+
+                if (!displayName.isEmpty()) {
+                    name = MiniMessage.miniMessage().escapeTags(displayName.replace('\n', ' '));
+                    tooltip = (tooltip.isEmpty() ? "" : tooltip + "\n") + Color.GREY + "Block: " + blockName;
+                }
+            }
+            catch (Exception ignored) {
+                // Metadata that can't be read: show the block on its own.
+            }
+        }
+
+        return createTooltip(Color.DARK_AQUA + decoration + name, tooltip) + Color.WHITE;
     }
 
     public static String getPageNavigation(String usedCommand, int page, int totalPages) {

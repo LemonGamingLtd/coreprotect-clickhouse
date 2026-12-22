@@ -1,13 +1,11 @@
 package net.coreprotect.database.lookup;
 
-import net.coreprotect.api.BlockDataProviderRegistry;
 import net.coreprotect.config.Config;
 import net.coreprotect.config.ConfigHandler;
 import net.coreprotect.database.statement.UserStatement;
 import net.coreprotect.language.Phrase;
 import net.coreprotect.language.Selector;
 import net.coreprotect.listener.channel.PluginChannelListener;
-import net.coreprotect.utility.BlockUtils;
 import net.coreprotect.utility.ChatUtils;
 import net.coreprotect.utility.Color;
 import net.coreprotect.utility.EntityUtils;
@@ -132,10 +130,7 @@ public class BlockLookup {
                         target = target.split(":")[1];
                     }
 
-                    String tooltip = getProviderTooltip(resultMeta);
-                    String targetDisplay = tooltip.isEmpty()
-                            ? Color.DARK_AQUA + rbFormat + target + Color.WHITE
-                            : ChatUtils.createTooltip(Color.DARK_AQUA + rbFormat + target, tooltip) + Color.WHITE;
+                    String targetDisplay = ChatUtils.createBlockTarget(target, rbFormat, resultMeta);
 
                     resultTextBuilder.append(timeAgo + " " + tag + " ").append(Phrase.build(phrase, Color.DARK_AQUA + rbFormat + resultUser + Color.WHITE + rbFormat, targetDisplay, selector)).append("\n");
                     PluginChannelListener.getInstance().sendData(commandSender, resultTime, phrase, selector, resultUser, target, -1, x, y, z, worldId, rbFormat, false, tag.contains("+"));
@@ -174,20 +169,6 @@ public class BlockLookup {
             ErrorReporter.report(e);
         }
         return resultText;
-    }
-
-    private static String getProviderTooltip(String metaJson) {
-        if (metaJson == null || metaJson.isEmpty()) {
-            return "";
-        }
-
-        try {
-            byte[] providerData = BlockUtils.deserializeMeta(metaJson).providerData();
-            return BlockDataProviderRegistry.getTooltip(providerData);
-        }
-        catch (Exception ignored) {
-            return "";
-        }
     }
 
 }

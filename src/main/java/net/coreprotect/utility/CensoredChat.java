@@ -5,7 +5,7 @@ import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.event.HoverEvent;
 
 /**
- * Keeps both the typed and the censored form of a chat message in the single message column.
+ * Keeps both the typed and the censored form of a chat message or command in the single message column.
  *
  * <p>The typed text is stored, with each part the chat filter replaced by {@code ***} wrapped in {@link #START} and
  * {@link #END}. Clients can't send these control characters, and text searches for the typed words still match.
@@ -105,6 +105,15 @@ public final class CensoredChat {
             }
         }
         return result.toString();
+    }
+
+    /**
+     * Same as {@link #mark}, for commands. Plugins also rewrite commands for their own reasons, so a command is logged as
+     * it was run unless the chat filter replaced part of it.
+     */
+    public static String markCommand(String typed, String run) {
+        final String marked = mark(typed, run);
+        return marked.indexOf(START) == -1 ? strip(run) : marked;
     }
 
     private static int substitution(char typed, char filtered) {

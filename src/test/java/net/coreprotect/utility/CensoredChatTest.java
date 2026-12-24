@@ -40,6 +40,15 @@ class CensoredChatTest {
     }
 
     @Test
+    void marksCommands() {
+        assertEquals("/r oh \u0002darn\u0003", CensoredChat.markCommand("/r oh darn", "/r oh ***"));
+        assertEquals("/msg Darnell what the \u0002heck\u0003", CensoredChat.markCommand("/msg Darnell what the heck", "/msg Darnell what the ***"));
+        assertEquals("/pay Bob 1000", CensoredChat.markCommand("/pay Bob 1k", "/pay Bob 1000"));
+        assertEquals("/pay *** 1000", CensoredChat.markCommand("/pay *** 1k", "/pay *** 1000"));
+        assertEquals("/gc *** hi", CensoredChat.markCommand("/gc *** hi", "/gc *** hi"));
+    }
+
+    @Test
     void longMessagesFinish() {
         final String typed = "darn ".repeat(50).trim();
         check("[darn] ".repeat(50).trim(), typed, "*** ".repeat(50).trim());

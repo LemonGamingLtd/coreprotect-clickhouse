@@ -7,6 +7,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import net.coreprotect.config.ConfigHandler;
 import net.coreprotect.language.Phrase;
+import net.coreprotect.listener.player.PlayerCommandListener;
 import net.coreprotect.services.PluginInitializationService;
 import net.coreprotect.services.ShutdownService;
 import net.coreprotect.utility.Chat;
@@ -38,6 +39,11 @@ public final class CoreProtect extends JavaPlugin {
      */
     public CoreProtectAPI getAPI() {
         return api;
+    }
+
+    @Override
+    public void onLoad() {
+        PlayerCommandListener.rememberTypedCommands(this);
     }
 
     @Override
